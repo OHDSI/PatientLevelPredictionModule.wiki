@@ -1,1 +1,1 @@
-Welcome to the PatientLevelPredictionModule wiki!
+To see instruction for manually creating json files for network studies developing prediction models using Strategus see [here](https://github.com/OHDSI/PatientLevelPredictionModule/wiki/Instructions)
