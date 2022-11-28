@@ -208,7 +208,7 @@ We can use the Strategus function `createEmptyAnalysisSpecificiations()` to crea
 analysisSpecifications <- createEmptyAnalysisSpecificiations() %>%
   addSharedResources(createCohortSharedResource(cohortDefinitions)) %>%
   addModuleSpecifications(createCohortGeneratorModuleSpecifications()) %>%
-  addModuleSpecifications(createDeepPatientLevelPredictionModuleSpecifications())
+  addModuleSpecifications(createPatientLevelPredictionModuleSpecifications())
 ```
 
 Here we use `addModuleSpecifications` twice as we use cohort generator and prediction models in the analysis.
