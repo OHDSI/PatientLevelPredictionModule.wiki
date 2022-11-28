@@ -59,7 +59,7 @@ covariateSettings <- FeatureExtraction::createCovariateSettings(
 modelDesignList <- list()
 length(modelDesignList) <- 2
 
-modelDesignList[[1]] <- createModelDesign(
+modelDesignList[[1]] <- PatientLevelPrediction::createModelDesign(
     targetId = 301,
     outcomeId = 298,
     restrictPlpDataSettings = createRestrictPlpDataSettings(),
@@ -82,7 +82,7 @@ modelDesignList[[1]] <- createModelDesign(
     runCovariateSummary = T
   )
   
-modelDesignList[[2]] <- createModelDesign(
+modelDesignList[[2]] <- PatientLevelPrediction::createModelDesign(
   targetId = 301,
   outcomeId = 298,
   restrictPlpDataSettings = createRestrictPlpDataSettings(),
@@ -104,50 +104,49 @@ modelDesignList[[2]] <- createModelDesign(
   splitSettings = createDefaultSplitSetting(),
   runCovariateSummary = T
 )
+
 ```
 
-We have the prediction settings for the module, so now to just need to create a function that creates a specification list with the settings set to the `modelDeisgnList` we just created. We also need to specify the `module` which in this case is `PatientLevelPredictionModule` as this is the model development module.  We then need to specify the module version, as we used the latest PatientLevelPrediction to create the design, we need to use the latest version of PatientLevelPredictionModule (this can be found by clicking [here](https://github.com/OHDSI/PatientLevelPredictionModule/releases) and noting the number after v for the latest release.  For example, if the latest release is 'v0.0.1' then use version '0.0.1').  Use `remoteRepo = "github.com"` and `remoteUsername = "ohdsi"`.  
+We have the prediction model design settings, so now we just need to source a function that will take as input the `modelDeisgnList` we just created and output a specification object for Strategus.  
 
 ```{r eval = FALSE}
-createPatientLevelPredictionModuleSpecifications <- function() {
-  specifications <- list(
-    module = "PatientLevelPredictionModule",
-    version = "0.0.1",
-    remoteRepo = "github.com",
-    remoteUsername = "ohdsi",
-    settings = modelDesignList # out design list
-  )
-  class(specifications) <- c("DeepPatientLevelPredictionModuleSpecifications", "ModuleSpecifications")
-  return(specifications)
-}
+# source the latest PatientLevelPredictionModule SettingsFunctions.R
+source("https://raw.githubusercontent.com/OHDSI/PatientLevelPredictionModule/v0.0.1/SettingsFunctions.R")
+
+# this will load a function called createPatientLevelPredictionModuleSpecifications
+# that takes as input a modelDesignList
+# createPatientLevelPredictionModuleSpecifications(modelDesignList) 
+
+# now we create a specification for the prediction module
+# using the model designs list we define previously as input
+patientLevelPredictionModuleSpecifications <- createPatientLevelPredictionModuleSpecifications(modelDesignList)
+
 ```
 
-We now have the specifications for the model development ready.
+We now have the specifications for the prediction model development ready.
 
-Note: if you need to add custom aspects into a network study it is possible to create your custom module and then the settings for `module`, `version`, `remoteRepo` and `remoteUsername` must match the github containing your custom module.
+Note: if you need to add custom aspects into a network study it is possible to create your custom module rather than using the OHDSI repository module.
 
 As the model development for the two model designs previously defined requires cohorts 298 and 301 to be generated, we will need to add these cohorts into the json file and also use Cohort Generator to run the cohort SQL for both cohorts when executing the cohort study.  This means CohortGeneratorModule is required.
 
 ### Cohort Generator settings
 
-To add the cohort generation specifications we need to create a similar function that specifies the cohort generator module and the settings for that module.
+To add the cohort generation specifications we need to source a similar function that will create the specifications for the cohort generator module.
 
-The following code will use v0.0.10 of the CohortGeneratorModule found in https://github.com/anthonysena/CohortGeneratorModule . The setting `incremental` set to TRUE means if you generate the cohorts and then modify one cohort and rerun, cohort generator will only rerun the SQL for the modified cohort and will skip the previously generated unmodified cohort.  The setting `generateStats` set to TRUE means extra tables with statistics about the cohorts will be generated.
+The following code will use v0.0.13 of the CohortGeneratorModule found in the OHDSI repository . The setting `incremental` set to TRUE means if you generate the cohorts and then modify one cohort and rerun, cohort generator will only rerun the SQL for the modified cohort and will skip the previously generated unmodified cohort.  The setting `generateStats` set to TRUE means extra tables with statistics about the cohorts will be generated.
 
 ```{r eval = FALSE}
-createCohortGeneratorModuleSpecifications <- function() {
-  specifications <- list(module = "CohortGeneratorModule",
-    version = "0.0.10",
-    remoteRepo = "github.com",
-    remoteUsername = "anthonysena",
-    settings = list(
+# source the cohort generator settings function
+source("https://raw.githubusercontent.com/OHDSI/CohortGeneratorModule/v0.0.13/SettingsFunctions.R")
+# this loads a function called createCohortGeneratorModuleSpecifications that takes as
+# input incremental (boolean) and generateStats (boolean)
+
+# specify the inputs to create the cohort generator specification
+cohortGeneratorModuleSpecifications <- createCohortGeneratorModuleSpecifications(
       incremental = TRUE,
       generateStats = TRUE
       )
-    )
-  class(specifications) <- c("CohortGeneratorModuleSpecifications", "ModuleSpecifications")
-  return(specifications)
-}
+
 ```
 
 This is the specification for the cohort generation.  However, we also need to add in the cohort definitions for the analysis (cohorts 301 and 298).  This is done in Strategus within the shared resources.
@@ -207,8 +206,8 @@ We can use the Strategus function `createEmptyAnalysisSpecificiations()` to crea
 ```{r eval = FALSE}
 analysisSpecifications <- createEmptyAnalysisSpecificiations() %>%
   addSharedResources(createCohortSharedResource(cohortDefinitions)) %>%
-  addModuleSpecifications(createCohortGeneratorModuleSpecifications()) %>%
-  addModuleSpecifications(createPatientLevelPredictionModuleSpecifications())
+  addModuleSpecifications(cohortGeneratorModuleSpecifications) %>%
+  addModuleSpecifications(patientLevelPredictionModuleSpecifications)
 ```
 
 Here we use `addModuleSpecifications` twice as we use cohort generator and prediction models in the analysis.
