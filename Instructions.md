@@ -19,7 +19,7 @@ Each module contains a script that wraps the analysis R package using the settin
 To create a network json file for developing prediction models models the user needs:
 
 - The latest PatientLevelPrediction installed (`remotes::install_github('ohdsi/PatientLevelPrediction')`)
-- The latest Strategus installed (`remotes::install_github('ohdsi/Strategus')`)
+- The latest Strategus installed (`remotes::install_github('ohdsi/Strategus', ref = 'develop')`)
 - ROhdsiWebApi R package installed (`remotes::install_github('ohdsi/ROhdsiWebApi')`)
 - All the cohorts for the study in ATLAS (Note: custom cohorts can be added outside ATLAS but this is not detailed in this document)
 
