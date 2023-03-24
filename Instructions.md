@@ -111,7 +111,7 @@ We have the prediction model design settings, so now we just need to source a fu
 
 ```{r eval = FALSE}
 # source the latest PatientLevelPredictionModule SettingsFunctions.R
-source("https://raw.githubusercontent.com/OHDSI/PatientLevelPredictionModule/v0.0.1/SettingsFunctions.R")
+source("https://raw.githubusercontent.com/OHDSI/PatientLevelPredictionModule/v0.0.8/SettingsFunctions.R")
 
 # this will load a function called createPatientLevelPredictionModuleSpecifications
 # that takes as input a modelDesignList
@@ -137,7 +137,7 @@ The following code will use v0.0.13 of the CohortGeneratorModule found in the OH
 
 ```{r eval = FALSE}
 # source the cohort generator settings function
-source("https://raw.githubusercontent.com/OHDSI/CohortGeneratorModule/v0.0.13/SettingsFunctions.R")
+source("https://raw.githubusercontent.com/OHDSI/CohortGeneratorModule/v0.1.0/SettingsFunctions.R")
 # this loads a function called createCohortGeneratorModuleSpecifications that takes as
 # input incremental (boolean) and generateStats (boolean)
 
